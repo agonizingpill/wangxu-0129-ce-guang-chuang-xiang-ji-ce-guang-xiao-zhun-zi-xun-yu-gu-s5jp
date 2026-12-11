@@ -1,5 +1,5 @@
 """CLI and HTTP command table for 测光窗 · 相机测光校准咨询预估."""
-from domain import repair_shops, cameras, calibrations, touchpoints, forecasts
+from domain import repair_shops, cameras, calibrations, touchpoints, forecasts, shift_ledger
 
 ALL = ("viewer", "operator", "admin")
 TEAM = ("operator", "admin")
@@ -68,3 +68,25 @@ NO_REPLAY = NO_REPLAY | {'estimate-meter-consults'}
 
 
 OPERATIONS['record-consult-event'] = (meter_funnel.intake, TEAM)
+
+
+# 跨店班账：班次登记、触点取证、成约明细、津贴认领与对账查询。
+# 写命令（open/event/booking/claim）保留 request_key 回放层：HTTP 回执丢失后
+# 用同一幂等键重试直接返回存底结果；领域表的 UNIQUE/PRIMARY KEY 约束再兜一层，
+# 两店并发报同一咨询号也只落一份成约、一份津贴。
+SHIFT_READS = frozenset({
+    'inspect-consult',
+    'shift-details',
+    'list-shifts',
+})
+SHIFT_OPERATIONS = {
+    'open-shift': (shift_ledger.open_shift, TEAM),
+    'record-shift-event': (shift_ledger.record_event, TEAM),
+    'register-booking': (shift_ledger.register_booking, TEAM),
+    'claim-subsidy': (shift_ledger.claim_subsidy, TEAM),
+    'inspect-consult': (shift_ledger.inspect_consult, ALL),
+    'shift-details': (shift_ledger.shift_details, ALL),
+    'list-shifts': (shift_ledger.list_shifts, ALL),
+}
+OPERATIONS.update(SHIFT_OPERATIONS)
+NO_REPLAY = NO_REPLAY | SHIFT_READS

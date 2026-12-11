@@ -11,6 +11,12 @@
 | 测光校准 | `calibration` | camera_key, meter, target | rank, score |
 | 咨询触点 | `touchpoint` | calibration_key, channel, enabled | rank, score |
 | 预约转化估计 | `forecast` | touchpoint_key, observations, conversions | rank, score |
+| 开班次账本 | `open-shift` | ref, shop, shift_date, capacity | status |
+| 班账触点 | `record-shift-event` | consult_no, shop, kind, at | status |
+| 登记成约 | `register-booking` | consult_no, first_shop, booking_shop | within_window |
+| 认领津贴 | `claim-subsidy` | consult_no, claimant_shop | payee_shop, status |
+| 咨询号对账 | `inspect-consult` | consult_no | booking, subsidy |
+| 班账明细 | `shift-details` | shift_ref, shop | bookings, subsidies |
 
 首次启动需要 Python 3.11.2，无需安装依赖。数据库默认写到 `data/service.sqlite3`。
 
